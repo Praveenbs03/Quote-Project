@@ -20,16 +20,16 @@ void main() async {
   await SharedPreferencesService.initialize();
   await NotificationService.initialize();
   
-  // Initialize Supabase (user needs to add their credentials)
-  // Uncomment and add your Supabase credentials in app_constants.dart
+  // Initialize Supabase
   try {
-    if (AppConstants.supabaseUrl != 'YOUR_SUPABASE_URL' &&
-        AppConstants.supabaseAnonKey != 'YOUR_SUPABASE_ANON_KEY') {
+    if (AppConstants.supabaseUrl.isNotEmpty && AppConstants.supabaseAnonKey.isNotEmpty) {
       await SupabaseService.initialize();
+    } else {
+      debugPrint('Warning: Supabase credentials not configured. Please add your credentials in app_constants.dart');
     }
   } catch (e) {
     debugPrint('Supabase initialization failed: $e');
-    debugPrint('Please configure Supabase credentials in app_constants.dart');
+    debugPrint('Please check your Supabase credentials in app_constants.dart');
   }
   
   runApp(const QuoteVaultApp());
