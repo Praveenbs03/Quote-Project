@@ -8,8 +8,8 @@ class AppConstants {
   
   // Supabase Configuration
   // TODO: Replace with your Supabase project URL and anon key
-  static const String supabaseUrl = 'YOUR_SUPABASE_URL';
-  static const String supabaseAnonKey = 'YOUR_SUPABASE_ANON_KEY';
+  static const String supabaseUrl = 'https://jdvnbziasstrwlkukfui.supabase.co';
+  static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impkdm5iemlhc3N0cndsa3VrZnVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgzOTQ4MDIsImV4cCI6MjA4Mzk3MDgwMn0.vDU8DNh8AYz-nNUIbzMs4mqbMJeUDGRmnMyfC6026Nw';
   
   // Quote Categories
   static const List<String> categories = [

@@ -128,26 +128,53 @@ class SupabaseService {
     String? searchQuery,
     String? authorQuery,
   }) async {
-    var query = client.from('quotes').select();
-    
-    if (category != null && category.isNotEmpty) {
-      query = query.eq('category', category);
+    try {
+      var query = client.from('quotes').select();
+      
+      if (category != null && category.isNotEmpty) {
+        query = query.eq('category', category);
+      }
+      
+      if (searchQuery != null && searchQuery.isNotEmpty) {
+        query = query.ilike('text', '%$searchQuery%');
+      }
+      
+      if (authorQuery != null && authorQuery.isNotEmpty) {
+        query = query.ilike('author', '%$authorQuery%');
+      }
+      
+      final response = await query
+          .order('created_at', ascending: false)
+          .range(page * limit, (page + 1) * limit - 1);
+      
+      final List<dynamic> data = response;
+      return data.map((json) => Quote.fromJson(Map<String, dynamic>.from(json))).toList();
+    } catch (e) {
+      // Check if it's a 404 error (table doesn't exist) or PostgrestException
+      final errorString = e.toString().toLowerCase();
+      
+      if (errorString.contains('404') || 
+          errorString.contains('not found') ||
+          (errorString.contains('relation') && errorString.contains('does not exist')) ||
+          (e is PostgrestException && e.code == 'PGRST116')) {
+        throw Exception(
+          'DATABASE SETUP REQUIRED!\n\n'
+          'The quotes table does not exist in your Supabase database.\n\n'
+          'To fix this:\n'
+          '1. Go to: https://supabase.com/dashboard/project/jdvnbziasstrwlkukfui\n'
+          '2. Click "SQL Editor" in the left sidebar\n'
+          '3. Click "New query"\n'
+          '4. Open and copy ALL content from: database/schema.sql\n'
+          '5. Paste it into the SQL Editor and click "Run"\n'
+          '6. Create another new query\n'
+          '7. Open and copy ALL content from: database/seed_quotes.sql\n'
+          '8. Paste it into the SQL Editor and click "Run"\n'
+          '9. Verify: Go to "Table Editor" → you should see "quotes" table with data\n\n'
+          'After this, restart the app and quotes will load!'
+        );
+      }
+      rethrow;
     }
-    
-    if (searchQuery != null && searchQuery.isNotEmpty) {
-      query = query.ilike('text', '%$searchQuery%');
-    }
-    
-    if (authorQuery != null && authorQuery.isNotEmpty) {
-      query = query.ilike('author', '%$authorQuery%');
-    }
-    
-    final response = await query
-        .order('created_at', ascending: false)
-        .range(page * limit, (page + 1) * limit - 1);
-    
-    final List<dynamic> data = response;
-    return data.map((json) => Quote.fromJson(Map<String, dynamic>.from(json))).toList();
   }
   
   static Future<Quote?> getQuoteById(String id) async {
